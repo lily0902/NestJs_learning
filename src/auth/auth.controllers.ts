@@ -13,7 +13,7 @@ import { AuthDto, ForgotPwdDto, SigninDto, ResetPwdDto } from './dto';
 import { Public } from './decorator/public.decorator';
 import type { Request } from 'express';
 
-@ApiTags('認證')
+@ApiTags('Authentication')
 @Controller('auth')
 export class AuthControllers {
   private readonly logger = new Logger(AuthControllers.name);

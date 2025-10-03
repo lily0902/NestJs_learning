@@ -31,13 +31,40 @@ export class UserService {
   }
 
   async getProfile(id: string): Promise<SignupSuccessDto> {
+    const parsedId = parseInt(id, 10);
+    if (isNaN(parsedId)) {
+      throw new NotFoundException('Invalid user ID');
+    }
+
     const user = await this.userRepository.findOne({
-      where: { id: parseInt(id, 10) },
+      where: { id: parsedId },
     });
     if (!user) {
       throw new NotFoundException('User not found');
     }
     const { hash: _, ...result } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
     return result;
+  }
+
+  async getAll(): Promise<SignupSuccessDto[]> {
+    const users = await this.userRepository.find();
+    return users.map(({ hash: _, ...user }) => user); // eslint-disable-line @typescript-eslint/no-unused-vars
+  }
+
+  async deleteUser(id: string): Promise<{ message: string }> {
+    const parsedId = parseInt(id, 10);
+    if (isNaN(parsedId)) {
+      throw new NotFoundException('Invalid user ID');
+    }
+
+    const user = await this.userRepository.findOne({
+      where: { id: parsedId },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    await this.userRepository.delete(parsedId);
+    return { message: 'User deleted successfully' };
   }
 }

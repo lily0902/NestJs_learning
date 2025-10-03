@@ -1,0 +1,73 @@
+networks:
+  docker_net:
+    driver: "bridge"
+    ipam:
+      config:
+        - subnet: "172.16.0.0/24"
+          gateway: "172.16.0.1"
+
+services:
+  redis:
+    container_name: redis
+    image: bitnami/redis:latest
+    ports:
+      - 6379:6379
+    environment:
+      # ALLOW_EMPTY_PASSWORD: true
+      REDIS_PASSWORD: admin@localhost
+    volumes:
+      - type: bind
+        source: ./redis/data
+        target: /bitnami/redis/data
+    restart: always
+    networks:
+      docker_net:
+        ipv4_address: "172.16.0.65"
+
+  postgresql:
+    container_name: postgresql
+    image: bitnami/postgresql:latest
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRESQL_USERNAME=postgres
+      - POSTGRESQL_PASSWORD=postgres
+      - POSTGRESQL_DATABASE=postgres
+      - TZ=Asia/Taipei
+    volumes:
+      - type: bind
+        source: ./postgresql
+        target: /bitnami/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h localhost -U postgres -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+    networks:
+      docker_net:
+        ipv4_address: "172.16.0.70"
+
+  postgresql-test:
+    container_name: postgresql-test
+    image: bitnami/postgresql:latest
+    ports:
+      - 5433:5432
+    environment:
+      - POSTGRESQL_USERNAME=postgres
+      - POSTGRESQL_PASSWORD=postgres
+      - POSTGRESQL_DATABASE=postgres
+      - TZ=Asia/Taipei
+    volumes:
+      - type: bind
+        source: ./postgresql-test
+        target: /bitnami/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h localhost -U postgres -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+    networks:
+      docker_net:
+        ipv4_address: "172.16.0.71"

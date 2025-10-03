@@ -12,7 +12,4 @@ export default new DataSource({
   database: process.env.DATABASE_NAME || 'postgres',
   entities: [User, Bookmark],
   migrations: ['dist/migrations/*{.ts,.js}'],
-  extra: {
-    timezone: 'Asia/Taipei',
-  },
 });

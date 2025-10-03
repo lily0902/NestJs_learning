@@ -4,7 +4,13 @@ import {
   UnauthorizedException,
   BadRequestException,
 } from '@nestjs/common';
-import { AuthDto, ForgotPwdDto, SigninDto, ResetPwdDto } from './dto';
+import {
+  AuthDto,
+  ForgotPwdDto,
+  SigninDto,
+  ResetPwdDto,
+  SignupSuccessDto,
+} from './dto';
 import { RedisService } from '../redis/redis.service';
 import * as argon from 'argon2';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -24,7 +30,7 @@ export class AuthService {
     private redisService: RedisService,
   ) {}
 
-  async signup(dto: AuthDto) {
+  async signup(dto: AuthDto): Promise<SignupSuccessDto> {
     try {
       // generate the password hash
       const hash = await argon.hash(dto.password);
@@ -38,16 +44,8 @@ export class AuthService {
       //保存用戶到數據庫
       await this.userRepository.save(user);
       //返回給客戶端（不包含 hash）
-      return {
-        msg: 'success',
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          createAt: user.createAt,
-          updatedAt: user.updatedAt,
-        },
-      };
+      const { hash: _, ...result } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
+      return result;
     } catch (error) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       if (error.code === '23505') {

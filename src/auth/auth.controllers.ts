@@ -7,13 +7,7 @@ import {
   Req,
   Logger,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBody,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { ApiTags, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { AuthDto, ForgotPwdDto, SigninDto, ResetPwdDto } from './dto';
 import { Public } from './decorator/public.decorator';
@@ -28,7 +22,6 @@ export class AuthControllers {
 
   @Public()
   @Post('signup')
-  @ApiOperation({ summary: '用戶註冊', description: '創建新用戶帳戶' })
   @ApiBody({ type: AuthDto })
   @ApiResponse({
     status: 201,
@@ -36,17 +29,11 @@ export class AuthControllers {
     schema: {
       type: 'object',
       properties: {
-        msg: { type: 'string', example: 'success' },
-        user: {
-          type: 'object',
-          properties: {
-            id: { type: 'number', example: 1 },
-            email: { type: 'string', example: 'mmm@gmail.com' },
-            name: { type: 'string', example: 'Test User' },
-            createAt: { type: 'string', format: 'date-time' },
-            updatedAt: { type: 'string', format: 'date-time' },
-          },
-        },
+        id: { type: 'number', example: 1 },
+        email: { type: 'string', example: 'mmm@gmail.com' },
+        name: { type: 'string', example: 'Test User' },
+        createAt: { type: 'string', format: 'date-time' },
+        updatedAt: { type: 'string', format: 'date-time' },
       },
     },
   })
@@ -67,7 +54,6 @@ export class AuthControllers {
   @Public()
   @HttpCode(HttpStatus.OK)
   @Post('signin')
-  @ApiOperation({ summary: '用戶登入', description: '使用郵箱和密碼登入，成功後返回 JWT Token' })
   @ApiBody({ type: SigninDto })
   @ApiResponse({
     status: 200,
@@ -97,6 +83,7 @@ export class AuthControllers {
   }
 
   @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('access-token')
   @Post('signout')
   async signout(@Req() req: Request) {
     this.logger.log('User signout attempt');

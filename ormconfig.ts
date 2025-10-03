@@ -10,8 +10,8 @@ export default new DataSource({
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_DATABASE || 'postgres',
-  entities: [__dirname + '/dist/src/**/*.entity{.ts,.js}'],
-  migrations: [__dirname + '/dist/src/migrations/*{.ts,.js}'],
+  entities: [__dirname + '/src/**/*.entity{.ts,.js}'],
+  migrations: [__dirname + '/src/migrations/*{.ts,.js}'],
   synchronize: false, // Production environment must be false
   logging: process.env.NODE_ENV === 'development',
   extra: {

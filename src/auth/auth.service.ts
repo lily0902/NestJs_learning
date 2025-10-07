@@ -78,7 +78,7 @@ export class AuthService {
     return this.signToken(user.id, user.email);
   }
   async signToken(
-    userId: number,
+    userId: string,
     email: string,
   ): Promise<{ access_token: string }> {
     const payload = {
@@ -209,7 +209,7 @@ export class AuthService {
   }
 
   private async generateResetToken(
-    userId: number,
+    userId: string,
     email: string,
   ): Promise<string> {
     const payload = {
@@ -227,7 +227,7 @@ export class AuthService {
     });
   }
 
-  private async invalidateAllUserTokens(userId: number): Promise<void> {
+  private async invalidateAllUserTokens(userId: string): Promise<void> {
     // 這裡可以實現一個更複雜的邏輯來追蹤和失效用戶的所有 token
     // 簡單的做法是在 Redis 中存儲一個用戶 ID 的黑名單時間戳
     // 然後在 JWT 驗證時檢查這個時間戳

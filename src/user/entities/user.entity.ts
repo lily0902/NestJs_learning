@@ -1,4 +1,4 @@
-import { Bookmark } from 'src/bookmark/entities/bookmark.entity';
+import { Bookmark } from '../../bookmark/entities/bookmark.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -10,8 +10,8 @@ import {
 
 @Entity()
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @CreateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   createAt: Date;

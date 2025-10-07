@@ -1,5 +1,5 @@
 export interface SignupSuccessDto {
-  id: number;
+  id: string;
   email: string;
   name: string;
   createAt: Date;

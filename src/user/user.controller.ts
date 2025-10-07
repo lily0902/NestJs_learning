@@ -27,6 +27,8 @@ export class UserControllers {
       },
     },
   })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getMe(
     @GetUser() jwtPayload: interfaces.JwtPayload,
   ): Promise<SignupSuccessDto> {

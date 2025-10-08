@@ -5,12 +5,17 @@ import { createClient, RedisClientType } from 'redis';
 export class RedisService {
   private client: RedisClientType;
 
+  // Initialize Redis client
+  // set connection parameters
+  // handle connection errors
+  // connect to Redis server
   constructor() {
     this.client = createClient({
       url: 'redis://localhost:6379',
       password: 'admin@localhost',
-    }) as RedisClientType;
+    });
 
+    // on: Listen for events
     this.client.on('error', (err) => {
       console.error('Redis Client Error:', err);
     });
@@ -20,6 +25,11 @@ export class RedisService {
     });
   }
 
+  // add token to blacklist
+  // set key with expiration
+  // key format: blacklist:<token>
+  // value: 'true'
+  // expiresIn: seconds until expiration
   async addToBlacklist(token: string, expiresIn: number) {
     try {
       await this.client.setEx(`blacklist:${token}`, expiresIn, 'true');
@@ -29,6 +39,9 @@ export class RedisService {
     }
   }
 
+  // check if token is blacklisted
+  // get key from Redis
+  // return true if exists, false otherwise
   async isBlacklisted(token: string): Promise<boolean> {
     try {
       const result = await this.client.get(`blacklist:${token}`);
@@ -39,7 +52,10 @@ export class RedisService {
     }
   }
 
-  // 重置密碼相關方法
+  // set reset token with expiration
+  // key format: reset_token:<email>
+  // value: token
+  // expiresIn: seconds until expiration
   async setResetToken(
     email: string,
     token: string,
@@ -53,6 +69,7 @@ export class RedisService {
     }
   }
 
+  // validate reset token for email
   async validateResetToken(email: string, token: string): Promise<boolean> {
     try {
       const storedToken = await this.client.get(`reset_token:${email}`);
@@ -63,6 +80,7 @@ export class RedisService {
     }
   }
 
+  // delete reset token after use
   async deleteResetToken(email: string): Promise<void> {
     try {
       await this.client.del(`reset_token:${email}`);
@@ -72,13 +90,14 @@ export class RedisService {
     }
   }
 
+  // generic method to set key-value with expiration
   async setValue(key: string, value: string, expiresIn: number): Promise<void> {
     try {
+      // If expiresIn is 0, set without expiration
       if (expiresIn === 0) {
-        // 永久存儲
         await this.client.set(key, value);
       } else {
-        // 帶過期時間存儲
+        // Set with expiration
         await this.client.setEx(key, expiresIn, value);
       }
     } catch (error) {

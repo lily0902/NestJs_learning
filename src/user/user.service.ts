@@ -18,19 +18,19 @@ export class UserService {
   ) {}
 
   // GET /user/me     Get my profile
+  // get user profile by email from jwt payload
+  // verify user existence
+  // return user profile
   async getMe(jwtPayload: JwtPayload): Promise<SignupSuccessDto> {
     try {
-      // get user profile by email from jwt payload
       const user = await this.userRepository.findOne({
         where: { email: jwtPayload.email },
       });
 
-      // verify user existence
       if (!user) {
         throw new NotFoundException('User not found');
       }
 
-      // return user profile
       const { hash: _, ...result } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
       return result;
     } catch (error) {
@@ -42,18 +42,18 @@ export class UserService {
   }
 
   // GET /user/:id    Get user by id
+  // Get user profile by id
+  // verify user existence
+  // return user profile
   async getProfile(id: string): Promise<SignupSuccessDto> {
-    // Get user profile by id
     const user = await this.userRepository.findOne({
       where: { id: id },
     });
 
-    // verify user existence
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    // return user profile
     const { hash: _, ...result } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
     return result;
   }
@@ -65,21 +65,21 @@ export class UserService {
   }
 
   // DELETE /user/:id Delete user by id
+  //Get user by id
+  //verify user existence
+  //delete user
+  // return result
   async deleteUser(id: string): Promise<{ message: string }> {
-    //Get user by id
     const user = await this.userRepository.findOne({
       where: { id: id },
     });
 
-    //verify user existence
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    //delete user
     await this.userRepository.delete(id);
 
-    // return result
     return { message: 'User deleted successfully' };
   }
 }
